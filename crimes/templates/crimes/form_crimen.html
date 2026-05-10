@@ -1,0 +1,328 @@
+{% extends 'crimes/base.html' %}
+
+{% block title %}{{ accion }} — CrimeTrack{% endblock %}
+{% block page_title %}{{ accion }}{% endblock %}
+
+{% block content %}
+
+{% if messages %}
+{% for msg in messages %}
+<div style="background:{% if msg.tags == 'error' %}rgba(239,68,68,0.15){% else %}rgba(34,197,94,0.15){% endif %};
+            border:1px solid {% if msg.tags == 'error' %}rgba(239,68,68,0.3){% else %}rgba(34,197,94,0.3){% endif %};
+            color:{% if msg.tags == 'error' %}var(--red){% else %}var(--green){% endif %};
+            border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:0.85rem;
+            display:flex;align-items:center;gap:10px">
+    <i class="fas fa-{% if msg.tags == 'error' %}circle-exclamation{% else %}check-circle{% endif %}"></i>
+    {{ msg }}
+</div>
+{% endfor %}
+{% endif %}
+
+<div class="mb-4">
+    <a href="{% url 'lista_crimenes' %}"
+       style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+              color:var(--text-muted);font-size:0.83rem;transition:color 0.15s"
+       onmouseover="this.style.color='white'" onmouseout="this.style.color='var(--text-muted)'">
+        <i class="fas fa-arrow-left"></i> Volver a la lista
+    </a>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+
+    <div class="ct-card mb-3">
+        <div style="font-size:0.82rem;font-weight:700;color:white;margin-bottom:18px;
+                    padding-bottom:12px;border-bottom:1px solid var(--border);
+                    display:flex;align-items:center;gap:8px">
+            <div style="width:28px;height:28px;background:rgba(249,115,22,0.15);border-radius:7px;
+                        display:flex;align-items:center;justify-content:center;color:var(--accent)">
+                <i class="fas fa-file-shield" style="font-size:0.75rem"></i>
+            </div>
+            Información del Caso
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Case Number</label>
+                <input type="text" name="case_number" class="form-control"
+                       placeholder="Ej: JJ123456"
+                       value="{{ crimen.case_number|default:'' }}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Fecha y Hora</label>
+                <input type="datetime-local" name="fecha_hora" class="form-control"
+                       value="{{ crimen.fecha_hora|date:'Y-m-d\TH:i'|default:'' }}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Año</label>
+                <input type="number" name="anio" class="form-control"
+                       placeholder="2024" min="2000" max="2030"
+                       value="{{ crimen.anio|default:'' }}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Estado del Caso</label>
+                <select name="estado_caso" class="form-select">
+                    <option value="ABIERTO"               {% if crimen.estado_caso == 'ABIERTO' %}selected{% endif %}>ABIERTO</option>
+                    <option value="EN_INVESTIGACION"      {% if crimen.estado_caso == 'EN_INVESTIGACION' %}selected{% endif %}>EN_INVESTIGACION</option>
+                    <option value="CERRADO_ARRESTADO"     {% if crimen.estado_caso == 'CERRADO_ARRESTADO' %}selected{% endif %}>CERRADO_ARRESTADO</option>
+                    <option value="CERRADO_SIN_ARRESTO"   {% if crimen.estado_caso == 'CERRADO_SIN_ARRESTO' %}selected{% endif %}>CERRADO_SIN_ARRESTO</option>
+                    <option value="ARCHIVADO"             {% if crimen.estado_caso == 'ARCHIVADO' %}selected{% endif %}>ARCHIVADO</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Nivel de Prioridad</label>
+                <select name="nivel_prioridad" class="form-select">
+                    <option value="1" {% if crimen.nivel_prioridad == 1 %}selected{% endif %}>1 — Urgente</option>
+                    <option value="2" {% if crimen.nivel_prioridad == 2 %}selected{% endif %}>2 — Alta</option>
+                    <option value="3" {% if crimen.nivel_prioridad == 3 %}selected{% endif %}>3 — Media</option>
+                    <option value="4" {% if crimen.nivel_prioridad == 4 %}selected{% endif %}>4 — Baja</option>
+                    <option value="5" {% if crimen.nivel_prioridad == 5 %}selected{% endif %}>5 — Mínima</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Ward</label>
+                <input type="number" name="ward" class="form-control"
+                       placeholder="Ej: 17" min="1" max="50"
+                       value="{{ crimen.ward|default:'' }}">
+            </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+            <div class="col-md-6">
+                <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);
+                            border-radius:10px;padding:14px;display:flex;align-items:center;gap:12px">
+                    <input type="checkbox" name="arrest" id="arrest"
+                           {% if crimen.arrest %}checked{% endif %}
+                           style="width:18px;height:18px;accent-color:var(--green)">
+                    <label for="arrest" style="color:white;font-weight:600;cursor:pointer;margin:0">
+                        <i class="fas fa-handcuffs me-2" style="color:var(--green)"></i>
+                        Con Arresto
+                    </label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);
+                            border-radius:10px;padding:14px;display:flex;align-items:center;gap:12px">
+                    <input type="checkbox" name="domestic" id="domestic"
+                           {% if crimen.domestic %}checked{% endif %}
+                           style="width:18px;height:18px;accent-color:var(--red)">
+                    <label for="domestic" style="color:white;font-weight:600;cursor:pointer;margin:0">
+                        <i class="fas fa-house-crack me-2" style="color:var(--red)"></i>
+                        Violencia Doméstica
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="ct-card mb-3">
+        <div style="font-size:0.82rem;font-weight:700;color:white;margin-bottom:18px;
+                    padding-bottom:12px;border-bottom:1px solid var(--border);
+                    display:flex;align-items:center;gap:8px">
+            <div style="width:28px;height:28px;background:rgba(59,130,246,0.15);border-radius:7px;
+                        display:flex;align-items:center;justify-content:center;color:var(--blue)">
+                <i class="fas fa-tag" style="font-size:0.75rem"></i>
+            </div>
+            Clasificación del Delito
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Tipo de Delito (IUCR)</label>
+                <select name="iucr" class="form-select" required>
+                    <option value="">— Seleccionar tipo —</option>
+                    {% for t in tipos %}
+                    <option value="{{ t.iucr }}"
+                        {% if crimen.iucr_id == t.iucr %}selected{% endif %}>
+                        {{ t.iucr }} — {{ t.primary_type }} / {{ t.descripcion|truncatechars:40 }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Tipo de Ubicación</label>
+                <select name="ubicacion_tipo_id" class="form-select" required>
+                    <option value="">— Seleccionar ubicación —</option>
+                    {% for u in ubicaciones %}
+                    <option value="{{ u.ubicacion_tipo_id }}"
+                        {% if crimen.ubicacion_tipo_id == u.ubicacion_tipo_id %}selected{% endif %}>
+                        {{ u.descripcion }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="ct-card mb-3">
+        <div style="font-size:0.82rem;font-weight:700;color:white;margin-bottom:18px;
+                    padding-bottom:12px;border-bottom:1px solid var(--border);
+                    display:flex;align-items:center;gap:8px">
+            <div style="width:28px;height:28px;background:rgba(34,197,94,0.15);border-radius:7px;
+                        display:flex;align-items:center;justify-content:center;color:var(--green)">
+                <i class="fas fa-map-pin" style="font-size:0.75rem"></i>
+            </div>
+            Ubicación Geográfica
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Distrito Policial</label>
+                <select name="distrito_id" class="form-select">
+                    <option value="">— Sin distrito —</option>
+                    {% for d in distritos %}
+                    <option value="{{ d.distrito_id }}"
+                        {% if crimen.distrito_id == d.distrito_id %}selected{% endif %}>
+                        {{ d.nombre_distrito }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Área Comunitaria</label>
+                <select name="community_area_id" class="form-select">
+                    <option value="">— Sin área —</option>
+                    {% for a in areas %}
+                    <option value="{{ a.community_area_id }}"
+                        {% if crimen.community_area_id == a.community_area_id %}selected{% endif %}>
+                        {{ a.nombre_area }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Block / Dirección</label>
+                <input type="text" name="block" class="form-control"
+                       placeholder="Ej: 018XX W 80TH ST"
+                       value="{{ crimen.direccion.block|default:'' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Latitud</label>
+                <input type="text" name="latitude" class="form-control"
+                       placeholder="Ej: 41.748465764"
+                       value="{{ crimen.direccion.latitude|default:'' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Longitud</label>
+                <input type="text" name="longitude" class="form-control"
+                       placeholder="Ej: -87.668894184"
+                       value="{{ crimen.direccion.longitude|default:'' }}">
+            </div>
+        </div>
+    </div>
+
+    <div class="ct-card mb-4">
+        <div style="font-size:0.82rem;font-weight:700;color:white;margin-bottom:18px;
+                    padding-bottom:12px;border-bottom:1px solid var(--border);
+                    display:flex;align-items:center;gap:8px">
+            <div style="width:28px;height:28px;background:rgba(239,68,68,0.15);border-radius:7px;
+                        display:flex;align-items:center;justify-content:center;color:var(--red)">
+                <i class="fas fa-user-secret" style="font-size:0.75rem"></i>
+            </div>
+            Datos del Sospechoso
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Nombres</label>
+                <input type="text" name="sosp_nombres" class="form-control"
+                       placeholder="Nombres del sospechoso"
+                       value="{{ sospechoso.nombres|default:'' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Apellidos</label>
+                <input type="text" name="sosp_apellidos" class="form-control"
+                       placeholder="Apellidos del sospechoso"
+                       value="{{ sospechoso.apellidos|default:'' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Edad</label>
+                <input type="number" name="sosp_edad" class="form-control"
+                       placeholder="Ej: 28" min="0" max="120"
+                       value="{{ sospechoso.edad|default:'' }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Género</label>
+                <select name="sosp_genero" class="form-select">
+                    <option value="">— Seleccionar —</option>
+                    <option value="MASCULINO"       {% if sospechoso.genero == 'MASCULINO' %}selected{% endif %}>MASCULINO</option>
+                    <option value="FEMENINO"        {% if sospechoso.genero == 'FEMENINO' %}selected{% endif %}>FEMENINO</option>
+                    <option value="NO_ESPECIFICADO" {% if sospechoso.genero == 'NO_ESPECIFICADO' %}selected{% endif %}>NO_ESPECIFICADO</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Raza / Etnia</label>
+                <select name="sosp_raza" class="form-select">
+                    <option value="">— Seleccionar —</option>
+                    <option value="Afroamericano"    {% if sospechoso.raza == 'Afroamericano' %}selected{% endif %}>Afroamericano</option>
+                    <option value="Hispano"          {% if sospechoso.raza == 'Hispano' %}selected{% endif %}>Hispano</option>
+                    <option value="Blanco"           {% if sospechoso.raza == 'Blanco' %}selected{% endif %}>Blanco</option>
+                    <option value="Asiático"         {% if sospechoso.raza == 'Asiático' %}selected{% endif %}>Asiático</option>
+                    <option value="Nativo Americano" {% if sospechoso.raza == 'Nativo Americano' %}selected{% endif %}>Nativo Americano</option>
+                    <option value="Multirracial"     {% if sospechoso.raza == 'Multirracial' %}selected{% endif %}>Multirracial</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Estado Civil</label>
+                <select name="sosp_estado_civil" class="form-select">
+                    <option value="">— Seleccionar —</option>
+                    <option value="Soltero"      {% if sospechoso.estado_civil == 'Soltero' %}selected{% endif %}>Soltero</option>
+                    <option value="Casado"       {% if sospechoso.estado_civil == 'Casado' %}selected{% endif %}>Casado</option>
+                    <option value="Divorciado"   {% if sospechoso.estado_civil == 'Divorciado' %}selected{% endif %}>Divorciado</option>
+                    <option value="Viudo"        {% if sospechoso.estado_civil == 'Viudo' %}selected{% endif %}>Viudo</option>
+                    <option value="Unión Libre"  {% if sospechoso.estado_civil == 'Unión Libre' %}selected{% endif %}>Unión Libre</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Estatura (cm)</label>
+                <input type="number" name="sosp_estatura" class="form-control"
+                       placeholder="Ej: 175" min="100" max="220"
+                       value="{{ sospechoso.estatura_cm|default:'' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Nacionalidad</label>
+                <input type="text" name="sosp_nacionalidad" class="form-control"
+                       placeholder="Ej: Estadounidense"
+                       value="{{ sospechoso.nacionalidad|default:'Estadounidense' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Estado del Sospechoso</label>
+                <select name="sosp_estado" class="form-select">
+                    <option value="INVESTIGADO" {% if sospechoso.estado_sospechoso == 'INVESTIGADO' %}selected{% endif %}>INVESTIGADO</option>
+                    <option value="ARRESTADO"   {% if sospechoso.estado_sospechoso == 'ARRESTADO' %}selected{% endif %}>ARRESTADO</option>
+                    <option value="LIBERADO"    {% if sospechoso.estado_sospechoso == 'LIBERADO' %}selected{% endif %}>LIBERADO</option>
+                    <option value="PRÓFUGO"     {% if sospechoso.estado_sospechoso == 'PRÓFUGO' %}selected{% endif %}>PRÓFUGO</option>
+                    <option value="ABSUELTO"    {% if sospechoso.estado_sospechoso == 'ABSUELTO' %}selected{% endif %}>ABSUELTO</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Antecedentes Penales</label>
+                <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);
+                            border-radius:10px;padding:14px;display:flex;align-items:center;gap:12px;height:42px;margin-top:2px">
+                    <input type="checkbox" name="sosp_antecedentes" id="sosp_antecedentes"
+                           {% if sospechoso.antecedentes %}checked{% endif %}
+                           style="width:18px;height:18px;accent-color:var(--red)">
+                    <label for="sosp_antecedentes"
+                           style="color:white;font-weight:600;cursor:pointer;margin:0;font-size:0.83rem">
+                        Tiene antecedentes penales
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-3 justify-content-end">
+        <a href="{% url 'lista_crimenes' %}" class="btn-ct-secondary"
+           style="text-decoration:none;padding:10px 24px;border-radius:8px;
+                  display:inline-flex;align-items:center;gap:8px">
+            <i class="fas fa-xmark"></i> Cancelar
+        </a>
+        <button type="submit" class="btn-ct-primary"
+                style="padding:10px 28px;display:inline-flex;align-items:center;gap:8px">
+            <i class="fas fa-{% if crimen %}floppy-disk{% else %}plus{% endif %}"></i>
+            {% if crimen %}Guardar Cambios{% else %}Registrar Crimen{% endif %}
+        </button>
+    </div>
+
+</form>
+{% endblock %}

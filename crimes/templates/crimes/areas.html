@@ -1,0 +1,218 @@
+{% extends 'crimes/base.html' %}
+
+{% block title %}Áreas Comunitarias — CrimeTrack{% endblock %}
+{% block page_title %}Áreas Comunitarias{% endblock %}
+
+{% block content %}
+
+<!-- HEADER STATS -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon-wrap" style="background:rgba(249,115,22,0.15)">
+                    <i class="fas fa-city" style="color:var(--accent)"></i>
+                </div>
+            </div>
+            <div class="stat-value">{{ areas|length }}</div>
+            <div class="stat-label">Áreas Registradas</div>
+            <div class="stat-bar" style="background:linear-gradient(90deg,var(--accent),transparent)"></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon-wrap" style="background:rgba(239,68,68,0.15)">
+                    <i class="fas fa-triangle-exclamation" style="color:var(--red)"></i>
+                </div>
+            </div>
+            <div class="stat-value">Alto</div>
+            <div class="stat-label">Ordenado por Vulnerabilidad</div>
+            <div class="stat-bar" style="background:linear-gradient(90deg,var(--red),transparent)"></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon-wrap" style="background:rgba(34,197,94,0.15)">
+                    <i class="fas fa-arrow-down-wide-short" style="color:var(--green)"></i>
+                </div>
+            </div>
+            <div class="stat-value">↓ Riesgo</div>
+            <div class="stat-label">Mayor a Menor</div>
+            <div class="stat-bar" style="background:linear-gradient(90deg,var(--green),transparent)"></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon-wrap" style="background:rgba(59,130,246,0.15)">
+                    <i class="fas fa-people-group" style="color:var(--blue)"></i>
+                </div>
+            </div>
+            <div class="stat-value">77</div>
+            <div class="stat-label">Total Chicago</div>
+            <div class="stat-bar" style="background:linear-gradient(90deg,var(--blue),transparent)"></div>
+        </div>
+    </div>
+</div>
+
+<!-- TABLA -->
+<div class="ct-card" style="padding:0;overflow:hidden">
+    <div style="padding:18px 20px;border-bottom:1px solid var(--border);
+                display:flex;align-items:center;justify-content:space-between">
+        <div style="font-size:0.82rem;font-weight:700;color:white;
+                    display:flex;align-items:center;gap:8px">
+            <i class="fas fa-city" style="color:var(--accent)"></i>
+            Listado de Áreas Comunitarias
+        </div>
+        <span style="font-size:0.72rem;color:var(--text-muted)">
+            Ordenado por índice de vulnerabilidad ↓
+        </span>
+    </div>
+
+    <div style="overflow-x:auto">
+        <table class="ct-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre Área</th>
+                    <th>Zona</th>
+                    <th>Distrito</th>
+                    <th>Población Est.</th>
+                    <th>Ingreso Medio</th>
+                    <th style="min-width:160px">
+                        Índice Vulnerabilidad
+                        <i class="fas fa-sort-down ms-1" style="color:var(--accent)"></i>
+                    </th>
+                    <th>Total Casos</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for area in areas %}
+                <tr>
+                    <!-- ID -->
+                    <td>
+                        <span style="font-family:monospace;color:var(--text-muted);font-size:0.78rem">
+                            #{{ area.community_area_id }}
+                        </span>
+                    </td>
+
+                    <!-- Nombre -->
+                    <td>
+                        <div style="font-weight:600;color:white;font-size:0.85rem">
+                            {{ area.nombre_area }}
+                        </div>
+                    </td>
+
+                    <!-- Zona -->
+                    <td>
+                        <span class="badge-pill
+                            {% if area.zona_ciudad == 'Norte' %}zona-norte
+                            {% elif area.zona_ciudad == 'Sur' %}zona-sur
+                            {% elif area.zona_ciudad == 'Oeste' %}zona-oeste
+                            {% elif area.zona_ciudad == 'Centro' %}zona-centro
+                            {% else %}badge-neutral{% endif %}">
+                            {{ area.zona_ciudad }}
+                        </span>
+                    </td>
+
+                    <!-- Distrito -->
+                    <td style="font-size:0.8rem">
+                        {{ area.distrito.nombre_distrito|default:"—" }}
+                    </td>
+
+                    <!-- Población -->
+                    <td>
+                        <span style="color:var(--text-soft)">
+                            {{ area.poblacion_est|floatformat:"0" }}
+                        </span>
+                    </td>
+
+                    <!-- Ingreso Medio -->
+                    <td>
+                        {% if area.ingreso_medio_anual %}
+                            <span style="color:var(--green);font-weight:600">
+                                ${{ area.ingreso_medio_anual|floatformat:"0" }}
+                            </span>
+                        {% else %}
+                            <span style="color:var(--text-muted)">—</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Índice Vulnerabilidad -->
+                    <td>
+                        <div style="display:flex;align-items:center;gap:10px">
+                            <div style="flex:1">
+                                <div class="vuln-bar">
+                                    <div class="vuln-fill
+                                        {% if area.indice_vulnerab <= 3 %}vuln-low
+                                        {% elif area.indice_vulnerab <= 6 %}vuln-medium
+                                        {% else %}vuln-high{% endif %}"
+                                        style="width:{% widthratio area.indice_vulnerab 10 100 %}%">
+                                    </div>
+                                </div>
+                            </div>
+                            <span style="font-size:0.78rem;font-weight:700;min-width:28px;text-align:right;
+                                color:{% if area.indice_vulnerab <= 3 %}var(--green)
+                                      {% elif area.indice_vulnerab <= 6 %}var(--yellow)
+                                      {% else %}var(--red){% endif %}">
+                                {{ area.indice_vulnerab }}/10
+                            </span>
+                        </div>
+                        <div style="font-size:0.65rem;margin-top:3px;
+                            color:{% if area.indice_vulnerab <= 3 %}var(--green)
+                                  {% elif area.indice_vulnerab <= 6 %}var(--yellow)
+                                  {% else %}var(--red){% endif %}">
+                            {% if area.indice_vulnerab <= 3 %}
+                                <i class="fas fa-shield-check"></i> Bajo Riesgo
+                            {% elif area.indice_vulnerab <= 6 %}
+                                <i class="fas fa-circle-exclamation"></i> Riesgo Medio
+                            {% else %}
+                                <i class="fas fa-triangle-exclamation"></i> Alto Riesgo
+                            {% endif %}
+                        </div>
+                    </td>
+
+                    <!-- Total Casos -->
+                    <td>
+                        {% if area.total_casos %}
+                            <span style="font-weight:700;
+                                color:{% if area.total_casos > 5000 %}var(--red)
+                                      {% elif area.total_casos > 2000 %}var(--yellow)
+                                      {% else %}var(--green){% endif %}">
+                                {{ area.total_casos|floatformat:"0" }}
+                            </span>
+                        {% else %}
+                            <span style="color:var(--text-muted)">—</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Acción -->
+                    <td>
+                        <a href="{% url 'lista_crimenes' %}?area={{ area.community_area_id }}"
+                           style="display:inline-flex;align-items:center;gap:5px;
+                                  padding:5px 12px;border-radius:6px;font-size:0.72rem;
+                                  font-weight:600;color:var(--accent);
+                                  background:rgba(249,115,22,0.1);
+                                  border:1px solid rgba(249,115,22,0.2);
+                                  text-decoration:none;transition:all 0.15s">
+                            <i class="fas fa-eye"></i> Ver
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center py-5" style="color:var(--text-muted)">
+                        <i class="fas fa-city fa-3x mb-3 d-block"></i>
+                        No hay áreas comunitarias registradas.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

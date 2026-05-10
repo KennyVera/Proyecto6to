@@ -1,0 +1,413 @@
+{% extends 'crimes/base.html' %}
+
+{% block title %}Detalle Crimen — CrimeTrack{% endblock %}
+{% block page_title %}Detalle del Crimen{% endblock %}
+
+{% block content %}
+
+<!-- BACK + ACCIONES -->
+<div class="mb-4 d-flex justify-content-between align-items-center">
+    <a href="{% url 'lista_crimenes' %}" class="btn-ct-secondary"
+       style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+              border-radius:8px;padding:8px 16px">
+        <i class="fas fa-arrow-left"></i> Volver a la lista
+    </a>
+    <div class="d-flex gap-2">
+        <a href="{% url 'editar_crimen' crimen.reporte_id %}"
+           style="display:inline-flex;align-items:center;gap:7px;padding:8px 18px;
+                  border-radius:8px;text-decoration:none;font-size:0.83rem;font-weight:600;
+                  background:rgba(59,130,246,0.15);color:var(--blue);
+                  border:1px solid rgba(59,130,246,0.3);transition:all 0.15s">
+            <i class="fas fa-pen-to-square"></i> Editar
+        </a>
+        <a href="{% url 'eliminar_crimen' crimen.reporte_id %}"
+           style="display:inline-flex;align-items:center;gap:7px;padding:8px 18px;
+                  border-radius:8px;text-decoration:none;font-size:0.83rem;font-weight:600;
+                  background:rgba(239,68,68,0.15);color:var(--red);
+                  border:1px solid rgba(239,68,68,0.3);transition:all 0.15s">
+            <i class="fas fa-trash-can"></i> Eliminar
+        </a>
+    </div>
+</div>
+
+<!-- ROW 1: Caso + Clasificación -->
+<div class="row g-3 mb-3">
+
+    <!-- Información del Caso -->
+    <div class="col-md-6">
+        <div class="ct-card h-100">
+            <div style="font-size:0.78rem;font-weight:700;color:white;margin-bottom:16px;
+                        display:flex;align-items:center;gap:8px;padding-bottom:12px;
+                        border-bottom:1px solid var(--border)">
+                <div style="width:28px;height:28px;background:rgba(249,115,22,0.15);
+                            border-radius:7px;display:flex;align-items:center;
+                            justify-content:center;color:var(--accent)">
+                    <i class="fas fa-file-shield" style="font-size:0.75rem"></i>
+                </div>
+                Información del Caso
+            </div>
+
+            <div class="detail-field">
+                <div class="detail-label">Case Number</div>
+                <div class="detail-value" style="color:var(--accent);font-family:monospace;font-size:1rem">
+                    {{ crimen.case_number }}
+                </div>
+            </div>
+            <div class="detail-field">
+                <div class="detail-label">Fecha y Hora</div>
+                <div class="detail-value">{{ crimen.fecha_hora|date:"d M Y, H:i" }}</div>
+            </div>
+            <div class="detail-field">
+                <div class="detail-label">Estado del Caso</div>
+                <div class="detail-value">
+                    {% if crimen.estado_caso == 'ABIERTO' %}
+                        <span class="badge-pill badge-warning">
+                            <i class="fas fa-circle-dot"></i> {{ crimen.estado_caso }}
+                        </span>
+                    {% elif crimen.estado_caso == 'CERRADO_ARRESTADO' %}
+                        <span class="badge-pill badge-success">
+                            <i class="fas fa-check"></i> {{ crimen.estado_caso }}
+                        </span>
+                    {% elif crimen.estado_caso == 'EN_INVESTIGACION' %}
+                        <span class="badge-pill badge-info">
+                            <i class="fas fa-magnifying-glass"></i> {{ crimen.estado_caso }}
+                        </span>
+                    {% else %}
+                        <span class="badge-pill badge-neutral">{{ crimen.estado_caso }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="detail-field">
+                <div class="detail-label">Nivel de Prioridad</div>
+                <div class="detail-value">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= crimen.nivel_prioridad %}
+                            <i class="fas fa-star" style="color:var(--yellow);font-size:0.85rem"></i>
+                        {% else %}
+                            <i class="far fa-star" style="color:var(--text-muted);font-size:0.85rem"></i>
+                        {% endif %}
+                    {% endfor %}
+                    <span style="color:var(--text-muted);font-size:0.75rem;margin-left:6px">
+                        {{ crimen.nivel_prioridad }}/5
+                    </span>
+                </div>
+            </div>
+            <div class="detail-field">
+                <div class="detail-label">Año de Registro</div>
+                <div class="detail-value">{{ crimen.anio }}</div>
+            </div>
+            <div class="detail-field">
+                <div class="detail-label">Ward</div>
+                <div class="detail-value">{{ crimen.ward|default:"N/A" }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clasificación del Delito -->
+    <div class="col-md-6">
+        <div class="ct-card h-100">
+            <div style="font-size:0.78rem;font-weight:700;color:white;margin-bottom:16px;
+                        display:flex;align-items:center;gap:8px;padding-bottom:12px;
+                        border-bottom:1px solid var(--border)">
+                <div style="width:28px;height:28px;background:rgba(59,130,246,0.15);
+                            border-radius:7px;display:flex;align-items:center;
+                            justify-content:center;color:var(--blue)">
+                    <i class="fas fa-tag" style="font-size:0.75rem"></i>
+                </div>
+                Clasificación del Delito
+            </div>
+
+            <div class="detail-field">
+                <div class="detail-label">Tipo Principal (IUCR)</div>
+                <div class="detail-value" style="color:var(--blue)">
+                    {{ crimen.iucr.primary_type|default:"—" }}
+                </div>
+            </div>
+            <div class="detail-field">
+                <div class="detail-label">Descripción</div>
+                <div class="detail-value">{{ crimen.iucr.descripcion|default:"—" }}</div>
+            </div>
+            <div class="detail-field">
+                <div class="detail-label">Código FBI</div>
+                <div class="detail-value">
+                    <span class="badge-pill badge-orange">
+                        {{ crimen.iucr.fbi_code.fbi_code|default:"—" }}
+                    </span>
+                    <span style="color:var(--text-soft);font-size:0.82rem;margin-left:6px">
+                        {{ crimen.iucr.fbi_code.nombre_crimen|default:"" }}
+                    </span>
+                </div>
+            </div>
+            <div class="detail-field">
+                <div class="detail-label">Categoría</div>
+                <div class="detail-value">{{ crimen.iucr.fbi_code.categoria|default:"—" }}</div>
+            </div>
+            <div class="detail-field">
+                <div class="detail-label">Nivel de Gravedad</div>
+                <div class="detail-value">
+                    {% with g=crimen.iucr.fbi_code.nivel_gravedad %}
+                    {% if g %}
+                        <div style="display:flex;align-items:center;gap:10px">
+                            <div style="flex:1;height:6px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden">
+                                <div style="width:{% widthratio g 5 100 %}%;height:100%;border-radius:3px;
+                                    background:{% if g >= 4 %}var(--red){% elif g >= 3 %}var(--yellow){% else %}var(--green){% endif %}">
+                                </div>
+                            </div>
+                            <span style="color:{% if g >= 4 %}var(--red){% elif g >= 3 %}var(--yellow){% else %}var(--green){% endif %};
+                                         font-weight:700;font-size:0.9rem">
+                                {{ g }}/5
+                            </span>
+                        </div>
+                    {% else %}—{% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+            <div class="detail-field">
+                <div class="detail-label">Investig. Federal</div>
+                <div class="detail-value">
+                    {% if crimen.iucr.fbi_code.aplica_fed %}
+                        <span class="badge-pill badge-danger"><i class="fas fa-building-columns"></i> Aplica FBI</span>
+                    {% else %}
+                        <span class="badge-pill badge-neutral">No aplica</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ROW 2: Ubicación -->
+<div class="row g-3 mb-3">
+    <div class="col-12">
+        <div class="ct-card">
+            <div style="font-size:0.78rem;font-weight:700;color:white;margin-bottom:16px;
+                        display:flex;align-items:center;gap:8px;padding-bottom:12px;
+                        border-bottom:1px solid var(--border)">
+                <div style="width:28px;height:28px;background:rgba(34,197,94,0.15);
+                            border-radius:7px;display:flex;align-items:center;
+                            justify-content:center;color:var(--green)">
+                    <i class="fas fa-map-pin" style="font-size:0.75rem"></i>
+                </div>
+                Detalles de Ubicación
+            </div>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <div class="detail-label">Distrito</div>
+                    <div class="detail-value mt-1">
+                        {{ crimen.distrito.nombre_distrito|default:"N/A" }}
+                    </div>
+                    {% if crimen.distrito.zona_ciudad %}
+                    <div style="margin-top:4px">
+                        <span class="badge-pill 
+                            {% if crimen.distrito.zona_ciudad == 'Norte' %}zona-norte
+                            {% elif crimen.distrito.zona_ciudad == 'Sur' %}zona-sur
+                            {% elif crimen.distrito.zona_ciudad == 'Oeste' %}zona-oeste
+                            {% else %}zona-centro{% endif %}">
+                            {{ crimen.distrito.zona_ciudad }}
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-3">
+                    <div class="detail-label">Área Comunitaria</div>
+                    <div class="detail-value mt-1">
+                        {{ crimen.community_area.nombre_area|default:"N/A" }}
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="detail-label">Tipo de Lugar</div>
+                    <div class="detail-value mt-1">
+                        {{ crimen.ubicacion_tipo.descripcion|default:"N/A" }}
+                    </div>
+                    {% if crimen.ubicacion_tipo.clasificacion_riesgo %}
+                    <div style="margin-top:4px">
+                        <span class="badge-pill
+                            {% if crimen.ubicacion_tipo.clasificacion_riesgo == 'BAJO' %}badge-success
+                            {% elif crimen.ubicacion_tipo.clasificacion_riesgo == 'MEDIO' %}badge-warning
+                            {% elif crimen.ubicacion_tipo.clasificacion_riesgo == 'ALTO' %}badge-danger
+                            {% else %}badge-danger{% endif %}">
+                            {{ crimen.ubicacion_tipo.clasificacion_riesgo }}
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-3">
+                    <div class="detail-label">Dirección / Block</div>
+                    <div class="detail-value mt-1" style="font-family:monospace;font-size:0.82rem">
+                        {{ crimen.direccion.block|default:"Dirección no disponible" }}
+                    </div>
+                    {% if crimen.direccion.latitude and crimen.direccion.longitude %}
+                    <div style="color:var(--text-muted);font-size:0.72rem;margin-top:4px">
+                        <i class="fas fa-location-crosshairs me-1"></i>
+                        {{ crimen.direccion.latitude }}, {{ crimen.direccion.longitude }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ROW 3: Flags -->
+<div class="row g-3">
+    <div class="col-12">
+        <div class="ct-card">
+            <div style="font-size:0.78rem;font-weight:700;color:white;margin-bottom:16px;
+                        display:flex;align-items:center;gap:8px;padding-bottom:12px;
+                        border-bottom:1px solid var(--border)">
+                <div style="width:28px;height:28px;background:rgba(168,85,247,0.15);
+                            border-radius:7px;display:flex;align-items:center;
+                            justify-content:center;color:var(--purple)">
+                    <i class="fas fa-flag" style="font-size:0.75rem"></i>
+                </div>
+                Indicadores del Caso
+            </div>
+            <div class="d-flex flex-wrap gap-3 align-items-center">
+                {% if crimen.arrest %}
+                    <span class="badge-pill badge-success" style="padding:8px 16px;font-size:0.8rem">
+                        <i class="fas fa-handcuffs"></i> Con Arresto
+                    </span>
+                {% else %}
+                    <span class="badge-pill badge-neutral" style="padding:8px 16px;font-size:0.8rem">
+                        <i class="fas fa-xmark"></i> Sin Arresto
+                    </span>
+                {% endif %}
+
+                {% if crimen.domestic %}
+                    <span class="badge-pill badge-danger" style="padding:8px 16px;font-size:0.8rem">
+                        <i class="fas fa-house-crack"></i> Violencia Doméstica
+                    </span>
+                {% else %}
+                    <span class="badge-pill badge-neutral" style="padding:8px 16px;font-size:0.8rem">
+                        <i class="fas fa-house"></i> No Doméstico
+                    </span>
+                {% endif %}
+
+                {% if crimen.iucr.requiere_peritos %}
+                    <span class="badge-pill badge-warning" style="padding:8px 16px;font-size:0.8rem">
+                        <i class="fas fa-microscope"></i> Requiere Peritos
+                    </span>
+                {% endif %}
+
+                {% if crimen.iucr.fbi_code.aplica_fed %}
+                    <span class="badge-pill badge-danger" style="padding:8px 16px;font-size:0.8rem">
+                        <i class="fas fa-building-columns"></i> Caso Federal
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ROW 4: Sospechoso -->
+<div class="row g-3 mt-0">
+    <div class="col-12">
+        <div class="ct-card">
+            <div style="font-size:0.78rem;font-weight:700;color:white;margin-bottom:16px;
+                        display:flex;align-items:center;gap:8px;padding-bottom:12px;
+                        border-bottom:1px solid var(--border)">
+                <div style="width:28px;height:28px;background:rgba(239,68,68,0.15);
+                            border-radius:7px;display:flex;align-items:center;
+                            justify-content:center;color:var(--red)">
+                    <i class="fas fa-user-secret" style="font-size:0.75rem"></i>
+                </div>
+                Datos del Sospechoso
+            </div>
+
+            {% if sospechoso %}
+            <div class="row g-3">
+
+                <!-- Avatar + nombre -->
+                <div class="col-md-3 text-center">
+                    <div style="width:80px;height:80px;border-radius:50%;
+                                background:rgba(239,68,68,0.15);border:2px solid rgba(239,68,68,0.3);
+                                display:flex;align-items:center;justify-content:center;
+                                margin:0 auto 12px;font-size:1.8rem;color:var(--red)">
+                        <i class="fas fa-user-secret"></i>
+                    </div>
+                    <div style="font-size:1rem;font-weight:800;color:white">
+                        {{ sospechoso.nombres }} {{ sospechoso.apellidos }}
+                    </div>
+                    <div style="margin-top:8px">
+                        <span class="badge-pill
+                            {% if sospechoso.estado_sospechoso == 'ARRESTADO' %}badge-danger
+                            {% elif sospechoso.estado_sospechoso == 'LIBERADO' %}badge-success
+                            {% elif sospechoso.estado_sospechoso == 'PRÓFUGO' %}badge-warning
+                            {% else %}badge-info{% endif %}"
+                            style="padding:5px 14px;font-size:0.75rem">
+                            <i class="fas fa-circle-dot me-1"></i>
+                            {{ sospechoso.estado_sospechoso }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Datos personales -->
+                <div class="col-md-4">
+                    <div class="detail-field">
+                        <div class="detail-label">Edad</div>
+                        <div class="detail-value">{{ sospechoso.edad|default:"—" }} años</div>
+                    </div>
+                    <div class="detail-field">
+                        <div class="detail-label">Género</div>
+                        <div class="detail-value">{{ sospechoso.genero|default:"—" }}</div>
+                    </div>
+                    <div class="detail-field">
+                        <div class="detail-label">Raza / Etnia</div>
+                        <div class="detail-value">{{ sospechoso.raza|default:"—" }}</div>
+                    </div>
+                    <div class="detail-field">
+                        <div class="detail-label">Estado Civil</div>
+                        <div class="detail-value">{{ sospechoso.estado_civil|default:"—" }}</div>
+                    </div>
+                </div>
+
+                <!-- Más datos -->
+                <div class="col-md-5">
+                    <div class="detail-field">
+                        <div class="detail-label">Estatura</div>
+                        <div class="detail-value">{{ sospechoso.estatura_cm|default:"—" }} cm</div>
+                    </div>
+                    <div class="detail-field">
+                        <div class="detail-label">Nacionalidad</div>
+                        <div class="detail-value">{{ sospechoso.nacionalidad|default:"—" }}</div>
+                    </div>
+                    <div class="detail-field">
+                        <div class="detail-label">Antecedentes Penales</div>
+                        <div class="detail-value">
+                            {% if sospechoso.antecedentes %}
+                                <span class="badge-pill badge-danger">
+                                    <i class="fas fa-triangle-exclamation"></i> Sí tiene antecedentes
+                                </span>
+                            {% else %}
+                                <span class="badge-pill badge-success">
+                                    <i class="fas fa-check"></i> Sin antecedentes
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="detail-field">
+                        <div class="detail-label">Estado Actual</div>
+                        <div class="detail-value">
+                            <span class="badge-pill
+                                {% if sospechoso.estado_sospechoso == 'ARRESTADO' %}badge-danger
+                                {% elif sospechoso.estado_sospechoso == 'LIBERADO' %}badge-success
+                                {% elif sospechoso.estado_sospechoso == 'PRÓFUGO' %}badge-warning
+                                {% else %}badge-info{% endif %}">
+                                {{ sospechoso.estado_sospechoso }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            {% else %}
+            <div class="text-center py-4" style="color:var(--text-muted)">
+                <i class="fas fa-user-slash fa-2x mb-2 d-block"></i>
+                No hay información del sospechoso registrada para este caso.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
